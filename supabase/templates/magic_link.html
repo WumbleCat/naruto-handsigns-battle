@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <body
+    style="
+      margin: 0;
+      padding: 32px 16px;
+      background: #f3f1ee;
+      font-family: Georgia, 'Times New Roman', serif;
+      color: #1d1a17;
+    "
+  >
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="480"
+            cellpadding="0"
+            cellspacing="0"
+            style="max-width: 480px; background: #ffffff; border-top: 4px solid #b3261e"
+          >
+            <tr>
+              <td style="padding: 32px">
+                <p style="margin: 0 0 24px; font-size: 14px; color: #6b635b">Jutsu Duel</p>
+                <h1
+                  style="margin: 0 0 16px; font-size: 24px; line-height: 1.25; font-weight: normal"
+                >
+                  Log in
+                </h1>
+                <p style="margin: 0 0 24px; font-size: 16px; line-height: 1.5">
+                  Use the button below to log in to Jutsu Duel.
+                </p>
+                <p style="margin: 0 0 24px">
+                  <a
+                    href="{{ .ConfirmationURL }}"
+                    style="
+                      display: inline-block;
+                      padding: 12px 20px;
+                      background: #1d1a17;
+                      color: #ffffff;
+                      font-size: 16px;
+                      text-decoration: none;
+                    "
+                    >Log in</a
+                  >
+                </p>
+                <p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #6b635b">
+                  The link works once and expires after an hour. If you did not ask for it, you can
+                  ignore this email.
+                </p>
+                <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #6b635b">
+                  If the button does not work, paste this link into your browser:<br />{{
+                  .ConfirmationURL }}
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
