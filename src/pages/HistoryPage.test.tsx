@@ -80,6 +80,8 @@ const auth: AuthState = {
   signIn: vi.fn(() => Promise.resolve()),
   signUp: vi.fn(() => Promise.resolve({ kind: 'signed-in' as const })),
   signOut: vi.fn(() => Promise.resolve()),
+  requestPasswordReset: vi.fn(() => Promise.resolve()),
+  updatePassword: vi.fn(() => Promise.resolve()),
   isUsernameAvailable: vi.fn(() => Promise.resolve(true)),
   updateUsername: vi.fn(() => Promise.resolve()),
 };

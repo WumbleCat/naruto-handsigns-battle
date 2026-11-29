@@ -15,6 +15,8 @@ export type AuthErrorCode =
   | 'username-invalid'
   | 'weak-password'
   | 'email-not-confirmed'
+  | 'same-password'
+  | 'rate-limited'
   | 'not-configured'
   | 'network'
   | 'unknown';
@@ -37,6 +39,10 @@ export interface AuthState {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, username: string) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
+  /** Emails a reset link. Resolves the same way whether or not the address has an account. */
+  requestPasswordReset: (email: string) => Promise<void>;
+  /** Sets a new password for the signed-in player, who usually arrived from a reset link. */
+  updatePassword: (password: string) => Promise<void>;
   isUsernameAvailable: (username: string) => Promise<boolean>;
   updateUsername: (username: string) => Promise<void>;
   /** Dev builds without Supabase only: sign in as a local throwaway user to play offline. */
@@ -61,3 +67,6 @@ export function validateUsername(username: string): string | null {
 }
 
 export const PASSWORD_MIN_LENGTH = 8;
+
+/** Where the emailed reset link lands. Must be on the Supabase redirect allow-list. */
+export const PASSWORD_RESET_PATH = '/reset-password';
