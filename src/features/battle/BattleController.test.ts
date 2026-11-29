@@ -133,6 +133,25 @@ describe('BattleController', () => {
     expect(controller.getState().players.p1.buffer).toEqual(['tiger']);
   });
 
+  it('keeps the readout on the sign seen longest while the latest frame flickers', async () => {
+    const { controller, hold } = setup();
+    await controller.start();
+    hold('tiger', 600);
+
+    const latest = new Set<SignId | null>();
+    const shown = new Set<SignId | null>();
+    for (let round = 0; round < 6; round += 1) {
+      hold('tiger', 100);
+      latest.add(controller.getHold().sign);
+      shown.add(controller.getReadout().sign);
+      hold('boar', 50);
+      latest.add(controller.getHold().sign);
+      shown.add(controller.getReadout().sign);
+    }
+    expect(latest).toEqual(new Set(['tiger', 'boar']));
+    expect(shown).toEqual(new Set(['tiger']));
+  });
+
   it('casts a jutsu after a full held sequence and lands it on the opponent', async () => {
     const { controller, hold, advance } = setup();
     await controller.start();

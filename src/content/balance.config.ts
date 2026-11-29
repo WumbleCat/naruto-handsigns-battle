@@ -51,6 +51,8 @@ export const BALANCE = {
   signHoldMs: 150,
   defaultConfidenceThreshold: 0.7,
   smoothingAlpha: 0.5,
+  /** The webcam readout shows the sign seen longest within this window, so it does not flicker. */
+  signReadoutWindowMs: 600,
 
   /** Battle page. */
   countdownMs: 3_000,

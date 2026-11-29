@@ -109,7 +109,7 @@ export function PlayPage() {
   }, [confirming, confirm, tracker.subscribe]);
 
   const clock = useFrameTick(confirming);
-  const hold = confirming ? confirm.getHold(clock.now) : null;
+  const hold = confirming ? confirm.getReadout(clock.now) : null;
 
   const cameraCheck: CheckState =
     camera.status === 'ready' ? 'ok' : camera.status === 'error' ? 'error' : 'pending';

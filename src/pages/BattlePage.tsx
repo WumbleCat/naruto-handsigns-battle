@@ -244,6 +244,8 @@ function BattleStage({
   const me = state?.players.p1;
   const them = state?.players.p2;
   const hold = controller.getHold();
+  // The camera readout names the sign seen longest; keys are exact, so they show as pressed.
+  const readout = setup.inputMode === 'webcam' ? controller.getReadout() : hold;
   const elapsedSinceCountdown = frame.elapsed;
   const countdownRemaining = BALANCE.countdownMs - elapsedSinceCountdown;
   const stageStyle = useMemo(
@@ -311,9 +313,9 @@ function BattleStage({
           }}
         >
           <DetectionReadout
-            sign={hold.sign}
-            confidence={hold.confidence}
-            holdFraction={hold.fraction}
+            sign={readout.sign}
+            confidence={readout.confidence}
+            holdFraction={readout.fraction}
             idleText={setup.inputMode === 'keyboard' ? 'Hold a key' : 'No sign'}
             note={
               setup.inputMode === 'webcam' && started && tracker.status !== 'ready'
