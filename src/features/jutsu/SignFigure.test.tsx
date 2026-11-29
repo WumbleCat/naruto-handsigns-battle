@@ -15,7 +15,12 @@ vi.mock('./signReferences', () => ({
 import { SignFigure } from './SignFigure';
 
 function hand(x: number): HandLandmarks {
-  const landmarks = Array.from({ length: 21 }, (_, i) => ({ x, y: 0.1 + i * 0.02, z: 0 }));
+  // The wrist sits at x; every other landmark a little to its right.
+  const landmarks = Array.from({ length: 21 }, (_, i) => ({
+    x: i === 0 ? x : x + 0.05,
+    y: 0.1 + i * 0.02,
+    z: 0,
+  }));
   return { handedness: 'Right', score: 1, landmarks, worldLandmarks: landmarks };
 }
 
@@ -29,20 +34,22 @@ describe('SignFigure', () => {
     const { container } = render(<SignFigure sign="tiger" />);
     expect(screen.queryByRole('img', { name: /How to form/ })).toBeNull();
     expect(screen.getByRole('img', { name: 'Tiger' })).toBeInTheDocument();
-    expect(container.querySelector('line')).toBeNull();
+    expect(container.querySelector('path[data-kind]')).toBeNull();
   });
 
-  it('draws the recorded skeleton, mirrored to match the camera preview', () => {
+  it('draws the recorded hand as a cartoon, mirrored to match the camera preview', () => {
     refs.tiger = { width: 100, height: 100, hands: [hand(0.2)] };
     const { container, rerender } = render(<SignFigure sign="tiger" />);
     expect(screen.getByRole('img', { name: 'How to form Tiger' })).toBeInTheDocument();
-    expect(container.querySelectorAll('circle')).toHaveLength(21);
-    // mirrorVideo defaults to on: x = 0.2 lands at 0.8.
-    expect(container.querySelector('circle')?.getAttribute('cx')).toBe('0.8');
+    // A sleeve, a palm and five fingers, each an ink stroke under a fill stroke.
+    expect(container.querySelectorAll('path[data-kind]')).toHaveLength(14);
+    const sleeve = () => container.querySelector('path[data-kind="sleeve"]')?.getAttribute('d');
+    // mirrorVideo defaults to on: the wrist at x = 0.2 lands at 0.8.
+    expect(sleeve()).toMatch(/^M0.8 /);
 
     settingsStore.update({ mirrorVideo: false });
     rerender(<SignFigure sign="tiger" />);
-    expect(container.querySelector('circle')?.getAttribute('cx')).toBe('0.2');
+    expect(sleeve()).toMatch(/^M0.2 /);
   });
 
   it('is hidden from assistive tech when decorative', () => {

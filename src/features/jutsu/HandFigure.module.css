@@ -1,0 +1,53 @@
+.figure {
+  display: block;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.figure[data-bare] {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.ink,
+.fill {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ink {
+  stroke: var(--hand-line);
+}
+
+.ink[data-closed] {
+  fill: var(--hand-line);
+}
+
+.fill {
+  stroke: var(--hand-a);
+}
+
+.fill[data-closed] {
+  fill: var(--hand-a);
+}
+
+[data-hand='b'] .fill {
+  stroke: var(--hand-b);
+}
+
+[data-hand='b'] .fill[data-closed] {
+  fill: var(--hand-b);
+}
+
+/* A sleeve ends square at the edge of the picture rather than in a rounded stump. */
+.ink[data-kind='sleeve'],
+.fill[data-kind='sleeve'] {
+  stroke-linecap: butt;
+}
+
+.fill[data-kind='sleeve'] {
+  stroke: var(--hand-sleeve);
+}
