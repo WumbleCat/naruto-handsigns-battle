@@ -13,6 +13,10 @@ export function mapSupabaseAuthError(error: SupabaseAuthError): AuthError {
   }
   if (code === 'weak_password') return new AuthError('weak-password', message);
   if (code === 'email_not_confirmed') return new AuthError('email-not-confirmed', message);
+  if (code === 'same_password') return new AuthError('same-password', message);
+  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') {
+    return new AuthError('rate-limited', message);
+  }
   if (message.includes('Database error saving new user')) {
     // The profiles trigger failed: in practice the username unique constraint.
     return new AuthError('username-taken', message);

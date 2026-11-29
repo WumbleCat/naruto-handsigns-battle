@@ -62,6 +62,9 @@ export function LoginPage() {
           Log in
         </Button>
         <p className={styles.alt}>
+          <Link to="/forgot-password">Forgot your password?</Link>
+        </p>
+        <p className={styles.alt}>
           New here? <Link to="/signup">Create an account</Link>
         </p>
         {auth.devSignIn ? (

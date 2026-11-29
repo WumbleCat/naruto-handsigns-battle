@@ -16,6 +16,10 @@ export function describeAuthError(error: unknown): string {
         return `Use at least ${PASSWORD_MIN_LENGTH} characters.`;
       case 'email-not-confirmed':
         return 'Confirm your email first. Check your inbox for the link.';
+      case 'same-password':
+        return 'That is your current password. Choose a different one.';
+      case 'rate-limited':
+        return 'Too many requests. Wait a minute, then try again.';
       case 'network':
         return "You're offline. Try again when you're connected.";
       case 'not-configured':

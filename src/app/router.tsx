@@ -2,6 +2,7 @@ import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react
 import { RedirectIfSignedIn, RequireAuth } from '../features/auth/guards';
 import { DEV_TOOLS_ENABLED } from '../lib/env';
 import { BattlePage } from '../pages/BattlePage';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { HistoryPage } from '../pages/HistoryPage';
 import { HomePage } from '../pages/HomePage';
 import { JutsuBookPage } from '../pages/JutsuBookPage';
@@ -11,6 +12,7 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 import { PlayPage } from '../pages/PlayPage';
 import { PracticeJutsuPage } from '../pages/PracticeJutsuPage';
 import { PracticePage } from '../pages/PracticePage';
+import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { ResultsPage } from '../pages/ResultsPage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { SignupPage } from '../pages/SignupPage';
@@ -51,9 +53,16 @@ export const routes: RouteObject[] = [
               { index: true, element: <LandingPage /> },
               { path: 'login', element: <LoginPage /> },
               { path: 'signup', element: <SignupPage /> },
+              { path: 'forgot-password', element: <ForgotPasswordPage /> },
             ],
           },
         ],
+      },
+      {
+        // The emailed link signs the player in before this page renders, so it sits outside
+        // both guards: one would bounce them to Home, the other to Log in.
+        element: <PublicLayout />,
+        children: [{ path: 'reset-password', element: <ResetPasswordPage /> }],
       },
       {
         element: <RequireAuth />,

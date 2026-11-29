@@ -6,6 +6,8 @@ import { supabase, type AppSupabaseClient } from '../../lib/supabase';
 import {
   AuthContext,
   AuthError,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_RESET_PATH,
   validateUsername,
   type AuthState,
   type AuthStatus,
@@ -138,6 +140,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('signed-out');
   }, []);
 
+  const requestPasswordReset = useCallback(async (email: string) => {
+    const client = requireClient();
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}${PASSWORD_RESET_PATH}`,
+    });
+    if (error) throw mapSupabaseAuthError(error);
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    const client = requireClient();
+    if (password.length < PASSWORD_MIN_LENGTH) {
+      throw new AuthError('weak-password', 'Password is too short.');
+    }
+    const { error } = await client.auth.updateUser({ password });
+    if (error) throw mapSupabaseAuthError(error);
+  }, []);
+
   const devSignIn = useCallback(() => {
     if (!DEV_SIGN_IN_AVAILABLE) return;
     writeDevUser(true);
@@ -170,11 +189,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      requestPasswordReset,
+      updatePassword,
       isUsernameAvailable: checkUsername,
       updateUsername: changeUsername,
       ...(DEV_SIGN_IN_AVAILABLE ? { devSignIn } : {}),
     }),
-    [status, user, signIn, signUp, signOut, checkUsername, changeUsername, devSignIn],
+    [
+      status,
+      user,
+      signIn,
+      signUp,
+      signOut,
+      requestPasswordReset,
+      updatePassword,
+      checkUsername,
+      changeUsername,
+      devSignIn,
+    ],
   );
 
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
