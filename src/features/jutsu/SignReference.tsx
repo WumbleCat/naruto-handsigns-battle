@@ -3,9 +3,9 @@ import { CONTENT } from '../../content/content.config';
 import type { SignId } from '../../engine/types';
 import { useSettings } from '../../lib/settings/store';
 import { keyLabel } from '../battle/keyLabel';
+import { HandFigure } from './HandFigure';
 import { signReference } from './signReferences';
 import styles from './SignReference.module.css';
-import { SkeletonFigure } from './SkeletonFigure';
 
 export interface SignReferenceProps {
   sign: SignId;
@@ -13,7 +13,7 @@ export interface SignReferenceProps {
   keyCode: string;
 }
 
-/** One sign: glyph, name, how to form it (skeleton or words), and its key. */
+/** One sign: glyph, name, how to form it (drawing or words), and its key. */
 export function SignReference({ sign, keyCode }: SignReferenceProps) {
   const reference = signReference(sign);
   const mirror = useSettings().mirrorVideo;
@@ -30,7 +30,7 @@ export function SignReference({ sign, keyCode }: SignReferenceProps) {
         </div>
       </div>
       {reference ? (
-        <SkeletonFigure
+        <HandFigure
           hands={reference.hands}
           width={reference.width}
           height={reference.height}
