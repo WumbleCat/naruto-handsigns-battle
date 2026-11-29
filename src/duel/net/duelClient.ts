@@ -3,6 +3,7 @@
 // with the private token instead of taking a fresh seat.
 import { Client, type Room } from '@colyseus/sdk';
 import { DUEL_ROOM_NAME, type DuelNetState, type InputMode } from '@jutsu-duel/duel-shared';
+import { resolveDuelServerUrl } from './serverUrl';
 
 export type DuelRoom = Room<unknown, DuelNetState>;
 
@@ -11,33 +12,42 @@ export interface DuelIdentity {
   inputMode: InputMode;
 }
 
-const DEFAULT_PORT = 2567;
 const SESSION_KEY = 'jutsu-duel.duel-session';
 const IDENTITY_KEY = 'jutsu-duel.duel-identity';
 
-export function duelServerUrl(): string {
-  const configured = import.meta.env.VITE_DUEL_SERVER_URL as string | undefined;
-  if (configured && configured.length > 0) return configured;
-  const secure = window.location.protocol === 'https:';
-  return `${secure ? 'wss' : 'ws'}://${window.location.hostname}:${DEFAULT_PORT}`;
+const NO_SERVER = 'duel server not configured';
+export const NO_SERVER_MESSAGE =
+  'Online duels are not set up on this site yet. You can still fight a bot.';
+
+/** The duel server's address, or null when this site has none. */
+export function duelServerUrl(): string | null {
+  return resolveDuelServerUrl({
+    configured: import.meta.env.VITE_DUEL_SERVER_URL as string | undefined,
+    dev: import.meta.env.DEV,
+    protocol: window.location.protocol,
+    hostname: window.location.hostname,
+  });
 }
 
 let client: Client | null = null;
 
 function sdk(): Client {
-  client ??= new Client(duelServerUrl());
+  if (client) return client;
+  const url = duelServerUrl();
+  if (!url) throw new Error(NO_SERVER);
+  client = new Client(url);
   return client;
 }
 
-export function createDuelRoom(identity: DuelIdentity): Promise<DuelRoom> {
+export async function createDuelRoom(identity: DuelIdentity): Promise<DuelRoom> {
   return sdk().create<DuelNetState>(DUEL_ROOM_NAME, identity);
 }
 
-export function joinDuelRoom(roomId: string, identity: DuelIdentity): Promise<DuelRoom> {
+export async function joinDuelRoom(roomId: string, identity: DuelIdentity): Promise<DuelRoom> {
   return sdk().joinById<DuelNetState>(roomId, identity);
 }
 
-export function reconnectDuelRoom(token: string): Promise<DuelRoom> {
+export async function reconnectDuelRoom(token: string): Promise<DuelRoom> {
   return sdk().reconnect<DuelNetState>(token);
 }
 
@@ -118,6 +128,7 @@ export function takeHandedOffRoom(roomId: string): DuelRoom | null {
 /** Turns an SDK error into a sentence the player can act on. */
 export function describeJoinError(error: unknown): string {
   const message = error instanceof Error ? error.message : String(error);
+  if (message === NO_SERVER) return NO_SERVER_MESSAGE;
   const lower = message.toLowerCase();
   if (lower.includes('full') || lower.includes('locked')) return 'That duel is full.';
   if (lower.includes('already started')) return 'That duel has already started.';
@@ -130,7 +141,7 @@ export function describeJoinError(error: unknown): string {
   }
   if (lower.includes('nickname')) return 'Choose a nickname of 1 to 16 characters.';
   if (lower.includes('fetch') || lower.includes('network') || lower.includes('econnrefused')) {
-    return `Could not reach the duel server at ${duelServerUrl()}. Is it running?`;
+    return 'Could not reach the duel server. Check your connection and try again in a moment.';
   }
   return message || 'Could not join the duel.';
 }
