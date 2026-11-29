@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Forgotten passwords: "Forgot your password?" on the login page emails a reset link
+  (`/forgot-password`), and the link lands on `/reset-password` to set a new one. The
+  confirmation reads the same whether or not the address has an account.
+- `supabase/config.jsonc`: the hosted auth settings as code (site URL, redirect allow-list),
+  with branded email templates in `supabase/templates/` ready for when custom SMTP is set up.
 - Online duel (`/duel`): a server-authoritative 1v1 mode from the owner's specification in
   `docs/handsign-duel/`. Two guests create and join a private room by code, ready up, and fight
   in a 1200 × 700 arena with WASD movement, a stamina-costing dodge with i-frames, HP / chakra /

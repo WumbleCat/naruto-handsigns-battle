@@ -93,6 +93,19 @@ Statuses: Planned, Not started, In progress, In review, Done, Blocked.
 Newest first. One heading per day; each bullet names its branch and says what changed and why
 it matters.
 
+### 2026-11-29
+
+- `feat/password-reset`: A forgotten password can be reset. The login page links to
+  `/forgot-password`, which emails a link through Supabase; the link signs the player in and
+  lands on `/reset-password`, outside both route guards, to save a new password. Rate-limit
+  and reused-password errors are mapped to plain sentences. The hosted project was connected
+  the same day: `.env.local` locally, the two `VITE_SUPABASE_*` variables on Vercel
+  (production and preview, redeployed), and its site URL and redirect allow-list pushed from
+  the new `supabase/config.jsonc` so emailed links return to the deployed site rather than
+  localhost. Branded email templates are written in `supabase/templates/` but not applied:
+  Supabase refuses template and sender changes on the free plan's built-in mailer. Not yet
+  tested with a real inbox.
+
 ### 2026-11-17
 
 - `feat/online-duel`: The online 1v1 mode from the owner's specification. `packages/duel-shared`
@@ -319,6 +332,9 @@ Detailed in the design docs. Resolved items move into the update log with the de
 
 - None blocking. The rules and the visual direction were approved on 2026-11-11.
 - Resolved on 2026-11-15: the GitHub remote is `WumbleCat/naruto-handsigns-battle`, public.
+- Open since 2026-11-29: an email provider for custom SMTP (for example Resend) or a paid
+  Supabase plan. Until one exists the auth emails keep Supabase's sender and wording, and the
+  built-in mailer sends only a couple of emails an hour.
 - Proceeding on defaults the owner can still override: roster names, match history detail, auth
   rules, package managers, small-screen threshold, keyboard tempo, model and feature spec,
   training data in git, the `main.py` stub, bot naming, browser support, licence (DESIGN.md
