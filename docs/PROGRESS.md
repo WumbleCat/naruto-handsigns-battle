@@ -93,7 +93,17 @@ Statuses: Planned, Not started, In progress, In review, Done, Blocked.
 Newest first. One heading per day; each bullet names its branch and says what changed and why
 it matters.
 
-### 2026-11-17
+### 2026-11-29
+
+- `feat/cartoon-sign-figures`: The sign figures are cartoon hands. `handShapes.ts` turns each
+  recorded hand into a palm, five fingers and a sleeve ordered back to front by landmark depth;
+  `HandFigure` draws every part as an ink stroke under a fill stroke, with one tone per hand
+  (`--hand-a`, `--hand-b`). It replaces `SkeletonFigure` everywhere a sign is shown. The poses
+  are still the owner's recordings, so signs recorded edge-on to the camera (Rat, Tiger, Ram)
+  are drawn edge-on and remain the hardest to read; re-recording them from a clearer angle
+  would improve them without code changes. A sheet of all twelve was also made as a Claude
+  Design canvas for the owner.
+
 
 - `feat/online-duel`: The online 1v1 mode from the owner's specification. `packages/duel-shared`
   holds every number of the duel and a pure simulation (movement, bounds, body collision, dodge

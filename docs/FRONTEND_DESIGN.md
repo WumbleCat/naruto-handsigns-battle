@@ -281,8 +281,8 @@ Element colours get darker, more saturated values so they still pass AA as text 
 [data-element='substitution'] { --element-color: var(--substitution); }
 ```
 
-- Video panels, the landmark overlay and the sign skeleton references use the semantic text
-  tokens, so they read correctly on both grounds. Screenshots for the README are taken in both
+- Video panels, the landmark overlay and the sign figures use semantic tokens (text tokens
+  and `--hand-*`), so they read correctly on both grounds. Screenshots for the README are taken in both
   themes.
 
 ## 4. Iconography and illustration (all original)
@@ -337,7 +337,11 @@ illustrations of the hand pose:
 
 ### 4.4 Hand-pose reference
 
-How to actually form a sign is shown as a **rendered landmark skeleton**: the recorder gains a
+How to actually form a sign is shown as **cartoon hands drawn from recorded landmarks** (since
+2026-11-29; before that a bare landmark skeleton, which was hard to read as hands). Each hand is
+a palm, five outlined fingers and a sleeve in the `--hand-*` tokens, one paper tone per hand so
+interlocked fingers can be told apart, with nearer fingers drawn over farther ones. The
+mechanism is unchanged: the recorder gains a
 "Save as reference" action that stores one canonical sample per sign in
 `src/content/sign-references.json`, and the app draws it in the same style as the live overlay
 (paper joints, ink-200 bones). This is original, consistent with the battle screen, and shows no

@@ -94,7 +94,7 @@ recordings takes a few minutes:
 4. Reload the app. The pre-battle camera check now asks you to hold the Ram sign; once it
    registers, "Start battle" unlocks.
 5. Optional: `uv run references --data data/raw/*.json --out ../src/content/sign-references.json`
-   refreshes the hand-sign figures (the skeleton drawn for each sign in the Jutsu Book, on the
+   refreshes the hand-sign figures (the cartoon hands drawn for each sign in the Jutsu Book, on the
    Practice page and on the key map) from your own recordings.
 
 To re-record one sign, drop it from the old recording first: `uv run prune --data <file>
