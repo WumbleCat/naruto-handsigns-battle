@@ -197,6 +197,31 @@ site's own origin, and cache headers for hashed assets and the model file. Set
 `VITE_ENABLE_DEV_TOOLS=true` on preview deployments if you want the recorder there. Commit a
 trained `public/models/signs-v1.json` to ship webcam mode. Nothing deploys automatically.
 
+### The duel server
+
+Online duels need the Colyseus server in `server/` running somewhere that keeps a Node process
+and its WebSockets alive; Vercel cannot host it. The repository is set up for Railway:
+`railway.json` builds `server/Dockerfile` (the server and `packages/duel-shared` only, not the
+web app) and checks `/health` before a deploy goes live.
+
+1. In Railway, create a project from this GitHub repository. It reads `railway.json` itself.
+2. Under the service's variables set `DUEL_ALLOWED_ORIGINS` to the sites allowed to connect,
+   for example `https://naruto-handsigns-battle.vercel.app,https://naruto-handsigns-battle-*.vercel.app`
+   (the second entry covers Vercel preview deployments). Do not set `DUEL_SERVER_PORT` or
+   `DUEL_ALLOW_TEST_TIMINGS`; Railway supplies `PORT`.
+3. Under networking, generate a public domain. `https://<domain>/health` should answer
+   `{"ok":true,"room":"duel"}`.
+4. In Vercel set `VITE_DUEL_SERVER_URL` to `wss://<domain>` and redeploy, because the address
+   is baked in at build time.
+
+Keep the service at one replica with sleeping turned off: matches live in the memory of a
+single process, so a second replica or a sleeping one loses rooms. A redeploy ends the matches
+in progress. Until step 4 is done the hosted site says online duels are not set up and offers
+the bot duel only.
+
+To try the image by hand: `docker build -f server/Dockerfile -t jutsu-duel-server .` from the
+repository root, then `docker run -p 2567:2567 jutsu-duel-server`.
+
 ## Contributing to this repository
 
 Work happens on `feat/`, `fix/`, `docs/`, `chore/` and `test/` branches merged into `main`

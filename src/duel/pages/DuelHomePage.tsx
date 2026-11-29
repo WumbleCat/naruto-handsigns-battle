@@ -20,6 +20,7 @@ import {
   describeJoinError,
   duelServerUrl,
   handOffRoom,
+  NO_SERVER_MESSAGE,
   loadIdentity,
   rememberSession,
   saveIdentity,
@@ -56,6 +57,7 @@ export function DuelHomePage() {
   const inputMode: InputMode =
     identity.inputMode === 'webcam' && webcamAvailable ? 'webcam' : 'mock';
   const nicknameOk = identity.nickname.trim().length > 0;
+  const onlineAvailable = duelServerUrl() !== null;
 
   const persist = () => {
     const trimmed = { ...identity, nickname: identity.nickname.trim(), inputMode };
@@ -157,13 +159,15 @@ export function DuelHomePage() {
           <h2 id="online-heading" className="t-heading">
             Against a player
           </h2>
-          <p className="t-small t-muted">
-            Create a duel and share its code, or join with a code you were sent.
+          <p className="t-small t-muted" data-testid="online-note">
+            {onlineAvailable
+              ? 'Create a duel and share its code, or join with a code you were sent.'
+              : NO_SERVER_MESSAGE}
           </p>
           <Button
             size="lg"
             onClick={() => void create()}
-            disabled={!nicknameOk || busy !== null}
+            disabled={!onlineAvailable || !nicknameOk || busy !== null}
             loading={busy === 'create'}
             data-testid="create-duel"
           >
@@ -179,7 +183,9 @@ export function DuelHomePage() {
             />
             <Button
               type="submit"
-              disabled={!nicknameOk || code.trim().length === 0 || busy !== null}
+              disabled={
+                !onlineAvailable || !nicknameOk || code.trim().length === 0 || busy !== null
+              }
             >
               Join duel
             </Button>
@@ -192,10 +198,12 @@ export function DuelHomePage() {
           Controls
         </h2>
         <ControlsTable inputMode={inputMode} />
-        <p className="t-small t-muted">
-          Online duels use the server at {duelServerUrl()}. Start it with{' '}
-          <code>npm run duel:server</code>, or both servers with <code>npm run dev:duel</code>.
-        </p>
+        {import.meta.env.DEV ? (
+          <p className="t-small t-muted">
+            Online duels use the server at {duelServerUrl()}. Start it with{' '}
+            <code>npm run duel:server</code>, or both servers with <code>npm run dev:duel</code>.
+          </p>
+        ) : null}
       </section>
     </PageShell>
   );

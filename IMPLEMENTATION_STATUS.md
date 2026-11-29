@@ -55,6 +55,10 @@ documented limitation, [ ] not done. Last validation run: 2026-11-26.
   person's hands. The HUD says "Webcam signs live" only when the model, camera and tracker are
   all up; otherwise it names what is missing. It has not been evaluated for accuracy on the seven
   duel signs beyond the single-player model check (`npm run model:check`).
+- [~] Hosting is prepared but not performed: `server/Dockerfile` and `railway.json` are ready
+  for Railway, and the install, start, origin checks and a full two-browser match were verified
+  locally against a production web build. The image itself has not been built (no Docker on
+  the development machine); Railway's first deploy will be its first build.
 - [~] Latency fairness is server-receive-time only (the spec's MVP policy). No rewind or lag
   compensation; tested only on localhost.
 - [~] The 180 ms dash and 350 / 500 / 250 ms casts are quantised to whole ticks (see

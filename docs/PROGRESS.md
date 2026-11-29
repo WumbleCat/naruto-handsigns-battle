@@ -96,6 +96,13 @@ it matters.
 
 ### 2026-11-29
 
+- `feat/duel-server-deploy`: The duel server is ready to host on Railway, so online duels can
+  work on the deployed site once the owner connects a Railway account. `railway.json` builds
+  `server/Dockerfile` (server and shared rules only) and health-checks `/health`;
+  `DUEL_ALLOWED_ORIGINS` limits which websites may connect; a hosted site built without
+  `VITE_DUEL_SERVER_URL` now says online duels are not set up instead of dialling a server
+  that is not there. Verified locally with the image's install and start commands and a full
+  two-browser match against a production build. Nothing is deployed yet.
 - `feat/password-reset`: A forgotten password can be reset. The login page links to
   `/forgot-password`, which emails a link through Supabase; the link signs the player in and
   lands on `/reset-password`, outside both route guards, to save a new password. Rate-limit
@@ -334,8 +341,9 @@ snapshots, disconnect handling with a 20 s forfeit, and online matches recorded 
 
 ### Later
 
-- Hosting the duel server: it needs a long-running Node process with WebSockets (not Vercel
-  functions), TLS, and `VITE_DUEL_SERVER_URL` set at build time.
+- Hosting the duel server on Railway: the configuration is in the repository (README,
+  "The duel server"). Remaining: create the Railway service, set `DUEL_ALLOWED_ORIGINS`, then
+  set `VITE_DUEL_SERVER_URL` in Vercel and redeploy.
 - Anti-cheat: server-side replay of event logs, cadence limits, signed results.
 - Ranked ladder and seasons; friends list, direct challenges, private lobbies.
 - Sound design and real visual effects on the engine event bus.
@@ -348,6 +356,8 @@ Detailed in the design docs. Resolved items move into the update log with the de
 
 - None blocking. The rules and the visual direction were approved on 2026-11-11.
 - Resolved on 2026-11-15: the GitHub remote is `WumbleCat/naruto-handsigns-battle`, public.
+- Open since 2026-11-29: the owner's Railway login, which the duel server's first deploy waits
+  on.
 - Open since 2026-11-29: an email provider for custom SMTP (for example Resend) or a paid
   Supabase plan. Until one exists the auth emails keep Supabase's sender and wording, and the
   built-in mailer sends only a couple of emails an hour.
