@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Hosting for the duel server: `server/Dockerfile` and `railway.json` build and health-check
+  the Colyseus server on Railway, and `DUEL_ALLOWED_ORIGINS` limits which websites may connect
+  to it. A hosted site built without `VITE_DUEL_SERVER_URL` now says online duels are not set
+  up and keeps the bot duel, instead of failing to reach a server that is not there.
 - Forgotten passwords: "Forgot your password?" on the login page emails a reset link
   (`/forgot-password`), and the link lands on `/reset-password` to set a new one. The
   confirmation reads the same whether or not the address has an account.

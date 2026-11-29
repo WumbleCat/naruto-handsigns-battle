@@ -62,6 +62,12 @@ what was done, and why.
   cover the seven signs the duel needs. The spec's uppercase names are display labels.
 - **Test timings.** A room accepts `testTimings` (countdown, match length, reconnect grace) only
   when the server process sets `DUEL_ALLOW_TEST_TIMINGS=true`. Production ignores the option.
+- **A hosted server only accepts browsers from listed websites.** The spec does not cover
+  hosting. `DUEL_ALLOWED_ORIGINS` is checked on the WebSocket handshake and in the matchmaking
+  CORS answer, so another site's page cannot seat players on the server. It is not player
+  authentication: a non-browser client can still connect, and is held by the same server-side
+  validation and rate limits as anyone else. With the variable unset every origin is allowed,
+  which keeps local play and the tests unchanged.
 - **The server runs from source with `tsx`** (`npm run duel:server`); there is no bundling step
   for it. The build gate is a full typecheck of the server project plus the web build.
 - **Keyboard movement and dodge keep working in webcam sign mode**, as the spec allows; the mock
