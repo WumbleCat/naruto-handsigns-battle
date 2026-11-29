@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The webcam sign readout no longer jumps between signs. It shows the sign seen for the longest
+  over the last 0.6 s (`signReadoutWindowMs`) with that sign's average confidence, in battle,
+  practice, the camera check and the duel. Which sign registers is unchanged.
 - Hand-sign figures are cartoon hands instead of a dot-and-line skeleton: outlined fingers,
   palm and sleeve drawn from the same recorded poses, one paper tone per hand, nearer fingers
   over farther ones. Shown in the Jutsu Book, on the Practice page, the key map and the duel
