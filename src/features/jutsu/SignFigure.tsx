@@ -3,8 +3,8 @@ import { CONTENT } from '../../content/content.config';
 import type { ThemedElement } from '../../content/types';
 import type { SignId } from '../../engine/types';
 import { useSettings } from '../../lib/settings/store';
+import { HandFigure } from './HandFigure';
 import { signReference } from './signReferences';
-import { SkeletonFigure } from './SkeletonFigure';
 
 export interface SignFigureProps {
   sign: SignId;
@@ -27,8 +27,8 @@ function nearestSealSize(size: number): SealSize {
 }
 
 /**
- * How to form a sign: the recorded hand skeleton from src/content/sign-references.json, drawn
- * mirrored when the player's camera preview is, so it can be copied straight off the screen.
+ * How to form a sign: cartoon hands drawn from the pose recorded in
+ * src/content/sign-references.json, mirrored when the player's camera preview is, so it can be copied straight off the screen.
  * Falls back to the sign's glyph until a reference has been recorded.
  */
 export function SignFigure({
@@ -44,7 +44,7 @@ export function SignFigure({
     return <Seal sign={sign} tint={tint} size={nearestSealSize(size)} decorative={decorative} />;
   }
   return (
-    <SkeletonFigure
+    <HandFigure
       hands={reference.hands}
       width={reference.width}
       height={reference.height}

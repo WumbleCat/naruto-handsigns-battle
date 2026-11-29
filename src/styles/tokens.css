@@ -95,6 +95,11 @@
   --action-text: var(--ink-900);
   --focus: var(--paper-100);
   --hp-fill: var(--paper-100);
+  /* sign figures: two hands, their ink outline and the sleeve */
+  --hand-a: var(--paper-100);
+  --hand-b: var(--paper-400);
+  --hand-line: var(--ink-950);
+  --hand-sleeve: var(--ink-500);
   --scrim: rgb(12 22 39 / 0.72);
   --fire: #ff5a3c;
   --wind: #7ed9a3;
@@ -124,6 +129,10 @@
   --action-text: var(--paper-100);
   --focus: var(--ink-900);
   --hp-fill: var(--ink-900);
+  --hand-a: var(--paper-200);
+  --hand-b: var(--paper-400);
+  --hand-line: var(--ink-900);
+  --hand-sleeve: var(--ink-500);
   --scrim: rgb(17 31 54 / 0.45);
   --fire: #c4341c;
   --wind: #1e7a4b;

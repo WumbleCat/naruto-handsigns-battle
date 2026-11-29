@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Hand-sign figures are cartoon hands instead of a dot-and-line skeleton: outlined fingers,
+  palm and sleeve drawn from the same recorded poses, one paper tone per hand, nearer fingers
+  over farther ones. Shown in the Jutsu Book, on the Practice page, the key map and the duel
+  jutsu panel.
+
 ### Added
 
 - Forgotten passwords: "Forgot your password?" on the login page emails a reset link
@@ -13,6 +20,9 @@ All notable changes to this project are documented here. The format follows
   confirmation reads the same whether or not the address has an account.
 - `supabase/config.jsonc`: the hosted auth settings as code (site URL, redirect allow-list),
   with branded email templates in `supabase/templates/` ready for when custom SMTP is set up.
+- Duel bots: an offline duel against an easy, normal or hard bot, started from `/duel` and
+  played at `/duel/bot/<level>` with no server. The bot follows the same rules and requests as
+  a player; its difficulty numbers are in `BOT_PARAMS` in `packages/duel-shared/src/config.ts`.
 - Online duel (`/duel`): a server-authoritative 1v1 mode from the owner's specification in
   `docs/handsign-duel/`. Two guests create and join a private room by code, ready up, and fight
   in a 1200 × 700 arena with WASD movement, a stamina-costing dodge with i-frames, HP / chakra /
