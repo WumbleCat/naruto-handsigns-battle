@@ -96,6 +96,12 @@ it matters.
 
 ### 2026-11-29
 
+- `feat/steady-sign-readout`: The sign name and confidence shown on the webcam no longer
+  flicker when the classifier wavers between two signs. A new `SteadySign` keeps 0.6 s of
+  frames and the readout shows the sign with the most time in it; a new sign takes over once
+  it has held the majority. It is display only: the stabiliser still decides what registers,
+  and keyboard mode still shows keys the moment they are pressed. Not yet tried on a live
+  camera.
 - `feat/password-reset`: A forgotten password can be reset. The login page links to
   `/forgot-password`, which emails a link through Supabase; the link signs the player in and
   lands on `/reset-password`, outside both route guards, to save a new password. Rate-limit

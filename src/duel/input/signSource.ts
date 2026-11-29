@@ -6,6 +6,7 @@ import { isDuelSign, type DuelSign } from '@jutsu-duel/duel-shared';
 import type { SignClassifier } from '../../detection/classifier';
 import { MlSignDetector } from '../../detection/ml';
 import type { LandmarkFrame, Unsubscribe } from '../../detection/types';
+import { SteadySign } from '../../detection/steadySign';
 import { SignStabilizer } from '../../engine/stabilizer';
 
 export interface SignObservation {
@@ -56,6 +57,8 @@ export interface WebcamSignSourceOptions {
   smoothingAlpha: number;
   holdMs: number;
   minConfidence: number;
+  /** How far back the HUD looks when naming the held sign. */
+  readoutWindowMs: number;
   now?: () => number;
 }
 
@@ -72,7 +75,7 @@ export class WebcamSignSource implements DuelSignSource {
   private readonly now: () => number;
   private readonly listeners = new Set<(observation: SignObservation) => void>();
   private off: Unsubscribe | null = null;
-  private lastConfidence = 0;
+  private readonly steady: SteadySign<DuelSign>;
 
   constructor(options: WebcamSignSourceOptions) {
     this.detector = new MlSignDetector({
@@ -83,6 +86,10 @@ export class WebcamSignSource implements DuelSignSource {
       holdMs: options.holdMs,
       threshold: options.minConfidence,
     });
+    this.steady = new SteadySign<DuelSign>({
+      windowMs: options.readoutWindowMs,
+      threshold: options.minConfidence,
+    });
     this.now = options.now ?? (() => performance.now());
     this.detector.setFrameSource(options.subscribe);
   }
@@ -91,7 +98,7 @@ export class WebcamSignSource implements DuelSignSource {
     this.off?.();
     this.off = this.detector.onFrame((frame) => {
       const sign = isDuelSign(frame.sign) ? frame.sign : 'none';
-      this.lastConfidence = frame.confidence;
+      this.steady.observe(this.now(), sign, frame.confidence);
       const registered = this.stabilizer.observe({
         t: this.now(),
         sign,
@@ -114,6 +121,7 @@ export class WebcamSignSource implements DuelSignSource {
     this.off = null;
     this.detector.stop();
     this.stabilizer.reset();
+    this.steady.reset();
   }
 
   onSign(listener: (observation: SignObservation) => void): Unsubscribe {
@@ -121,10 +129,14 @@ export class WebcamSignSource implements DuelSignSource {
     return () => this.listeners.delete(listener);
   }
 
-  /** The pose currently held and how far along the hold is, for the HUD. */
+  /**
+   * The pose to name in the HUD and how far along its hold is. The sign is the one seen longest
+   * over the last moments, not the latest frame, so the label does not jump between signs.
+   */
   hold(nowMs: number): { sign: DuelSign | null; fraction: number; confidence: number } {
+    const steady = this.steady.read(nowMs);
     const progress = this.stabilizer.progress(nowMs);
-    const sign = progress.sign && isDuelSign(progress.sign) ? progress.sign : null;
-    return { sign, fraction: sign ? progress.fraction : 0, confidence: this.lastConfidence };
+    const fraction = steady.sign !== null && progress.sign === steady.sign ? progress.fraction : 0;
+    return { sign: steady.sign, fraction, confidence: steady.confidence };
   }
 }

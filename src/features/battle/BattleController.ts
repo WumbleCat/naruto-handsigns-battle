@@ -2,6 +2,8 @@
 // with no React so the same wiring runs under tests with a fake detector and a scripted
 // opponent. Engine time is wall time minus everything spent paused, so pausing freezes the
 // match and the bot together.
+import { BALANCE } from '../../content/balance.config';
+import { SteadySign } from '../../detection/steadySign';
 import type { SignDetector, SignFrame } from '../../detection/types';
 import { BattleEngine } from '../../engine/engine';
 import type { BattleState, EngineEvent } from '../../engine/events';
@@ -39,6 +41,7 @@ export class BattleController<D extends SignDetector = SignDetector> {
   readonly opponent: OpponentSource;
   /** Public so the page can hand a webcam detector its landmark frames. */
   readonly detector: D;
+  private readonly steady: SteadySign<SignId>;
   private readonly now: () => number;
   private readonly schedule: ((callback: () => void) => number) | null;
   private readonly cancel: (handle: number) => void;
@@ -61,6 +64,10 @@ export class BattleController<D extends SignDetector = SignDetector> {
     this.opponent = options.opponent;
     this.stabilizer = new SignStabilizer({
       holdMs: options.balance.signHoldMs,
+      threshold: options.confidenceThreshold,
+    });
+    this.steady = new SteadySign<SignId>({
+      windowMs: BALANCE.signReadoutWindowMs,
       threshold: options.confidenceThreshold,
     });
     this.engine = new BattleEngine({
@@ -101,8 +108,21 @@ export class BattleController<D extends SignDetector = SignDetector> {
     return { sign: progress.sign, fraction: progress.fraction, confidence };
   }
 
+  /**
+   * The hold as a camera readout should show it: the sign seen longest over the last moments
+   * rather than the latest frame, so the label does not jump while the classifier wavers.
+   */
+  getReadout(): HoldState {
+    const now = this.engineNow();
+    const steady = this.steady.read(now);
+    const progress = this.stabilizer.progress(now);
+    const fraction = steady.sign !== null && progress.sign === steady.sign ? progress.fraction : 0;
+    return { sign: steady.sign, fraction, confidence: steady.confidence };
+  }
+
   setConfidenceThreshold(threshold: number): void {
     this.stabilizer.setThreshold(threshold);
+    this.steady.setThreshold(threshold);
   }
 
   async start(): Promise<void> {
@@ -113,6 +133,7 @@ export class BattleController<D extends SignDetector = SignDetector> {
       this.detector.onFrame((frame) => {
         if (this.phase !== 'active') return;
         this.lastFrame = frame;
+        this.steady.observe(this.engineNow(), frame.sign, frame.confidence);
         const sign = this.stabilizer.observe({ ...frame, t: this.engineNow() });
         if (sign) this.engine.registerSign(this.localPlayer, sign, this.engineNow());
       }),

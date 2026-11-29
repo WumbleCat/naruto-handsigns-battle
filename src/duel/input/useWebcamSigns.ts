@@ -59,6 +59,7 @@ export function useWebcamSigns(
       smoothingAlpha: BALANCE.smoothingAlpha,
       holdMs: DUEL_CONFIG.signs.holdMs,
       minConfidence: DUEL_CONFIG.signs.minConfidence,
+      readoutWindowMs: BALANCE.signReadoutWindowMs,
     });
     const off = created.onSign((observation) => latestOnSign.current(observation));
     created.start();

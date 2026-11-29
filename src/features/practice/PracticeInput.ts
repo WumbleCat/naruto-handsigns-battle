@@ -1,5 +1,7 @@
 // Wires a detector and the stabiliser to a PracticeTracker, outside React, so the page only
 // calls methods and subscribes to events (the same shape as the BattleController).
+import { BALANCE } from '../../content/balance.config';
+import { SteadySign } from '../../detection/steadySign';
 import type { SignDetector, SignFrame } from '../../detection/types';
 import { SignStabilizer } from '../../engine/stabilizer';
 import type { SignId } from '../../engine/types';
@@ -21,6 +23,7 @@ export class PracticeInput<D extends SignDetector = SignDetector> {
   /** Public so the page can hand a webcam detector its landmark frames. */
   readonly detector: D;
   private readonly stabilizer: SignStabilizer;
+  private readonly steady: SteadySign<SignId>;
   private readonly now: () => number;
   private lastFrame: SignFrame | null = null;
   private lastRegistered: SignId | null = null;
@@ -31,6 +34,10 @@ export class PracticeInput<D extends SignDetector = SignDetector> {
     this.detector = options.detector;
     this.tracker = options.tracker;
     this.stabilizer = new SignStabilizer({ holdMs: options.holdMs, threshold: options.threshold });
+    this.steady = new SteadySign<SignId>({
+      windowMs: BALANCE.signReadoutWindowMs,
+      threshold: options.threshold,
+    });
     this.now = options.now ?? (() => performance.now());
   }
 
@@ -63,6 +70,14 @@ export class PracticeInput<D extends SignDetector = SignDetector> {
     return { sign: progress.sign, fraction: progress.fraction, confidence };
   }
 
+  /** The hold as a camera readout should show it: the sign seen longest, not the latest frame. */
+  getReadout(now: number): HoldState {
+    const steady = this.steady.read(now);
+    const progress = this.stabilizer.progress(now);
+    const fraction = steady.sign !== null && progress.sign === steady.sign ? progress.fraction : 0;
+    return { sign: steady.sign, fraction, confidence: steady.confidence };
+  }
+
   /** The last sign that registered, for free practice. */
   getLastRegistered(): SignId | null {
     return this.lastRegistered;
@@ -71,11 +86,13 @@ export class PracticeInput<D extends SignDetector = SignDetector> {
   restart(): void {
     this.tracker?.restart();
     this.stabilizer.reset();
+    this.steady.reset();
   }
 
   private onFrame = (frame: SignFrame): void => {
     this.lastFrame = frame;
     const t = this.now();
+    this.steady.observe(t, frame.sign, frame.confidence);
     const sign = this.stabilizer.observe({ ...frame, t });
     if (!sign) return;
     this.lastRegistered = sign;

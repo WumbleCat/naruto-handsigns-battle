@@ -144,6 +144,8 @@ function PracticeSession({
   }, [input, tracker.subscribe]);
 
   const hold = input.getHold(frame.now);
+  // The camera readout names the sign seen longest; keys are exact, so they show as pressed.
+  const readout = inputMode === 'webcam' ? input.getReadout(frame.now) : hold;
   const progress = input.tracker?.getProgress() ?? 0;
   const nextSign = jutsu?.sequence[progress] ?? null;
   const stats = input.tracker?.getStats();
@@ -201,9 +203,9 @@ function PracticeSession({
             }}
           >
             <DetectionReadout
-              sign={hold.sign}
-              confidence={hold.confidence}
-              holdFraction={hold.fraction}
+              sign={readout.sign}
+              confidence={readout.confidence}
+              holdFraction={readout.fraction}
               idleText={inputMode === 'keyboard' ? 'Hold a key' : 'No sign'}
               note={
                 inputMode === 'webcam' && tracker.status !== 'ready'
